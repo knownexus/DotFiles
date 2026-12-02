@@ -47,7 +47,7 @@ public sealed class SignatureHintPredictor : ICommandPredictor
         // Git — fetch / pull
         "gitf", "gitpl",
         // Git — push / remote
-        "gitcp", "pushdr", "pushdr-f", "gclean", "gpf", "gpfs", "gitfp", "gitpf", "gp1",
+        "gitcp", "pushdr", "pushdr-f", "gclean", "gpf", "gpfs", "gcl", "gitfp", "gitpf", "gp1",
         "gru", "grpo", "giturl", "gitremote-reset", "remote!",
         // Git — stash
         "gp", "git-stash-pop", "gst", "gstl", "stash", "stashp",
@@ -143,6 +143,7 @@ public sealed class SignatureHintPredictor : ICommandPredictor
         "pushdr"                    => new[] { "<remote-branch>" },
         "pushdr-f"                  => new[] { "<remote-branch>" },
         "gpfs"                      => new[] { "<sha>" },
+        "gcl"                       => new[] { "<name|owner/name|url> [dir]" },
         "gclean"                    => new[] { "[path]" },
         "grof"                      => new[] { "<branch>" },
 

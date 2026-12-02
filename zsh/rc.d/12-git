@@ -463,6 +463,27 @@ pushdr-f() {
     git push -uf origin "${local_branch}:${remote}"
 }
 
+# Clone by short name. A bare name expands to git@github.com:<owner>/<name>.git;
+# owner/name and full URLs/paths pass through. Owner = $GIT_CLONE_OWNER, else the
+# logged-in gh user. Extra args go to git clone.
+# Usage: gcl <name|owner/name|url> [dir] [git clone options]
+gcl() {
+    local repo="$1"
+    [[ -z "$repo" ]] && { echo "Usage: gcl <name|owner/name|url> [dir] [options]" >&2; return 1; }
+    shift
+    if [[ "$repo" != *:* && "$repo" != /* && "$repo" != .* ]]; then
+        local owner="${GIT_CLONE_OWNER:-}"
+        if [[ "$repo" == */* ]]; then
+            owner="${repo%%/*}"; repo="${repo#*/}"
+        elif [[ -z "$owner" ]]; then
+            owner=$(gh api user -q .login 2>/dev/null)
+            [[ -z "$owner" ]] && { echo "No owner: set GIT_CLONE_OWNER or run 'gh auth login'." >&2; return 1; }
+        fi
+        repo="git@github.com:${owner}/${repo%.git}.git"
+    fi
+    git clone "$repo" "$@"
+}
+
 # ---------------------------------------------------------------------------
 # Remote
 # ---------------------------------------------------------------------------

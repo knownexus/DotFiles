@@ -46,6 +46,27 @@ function global:gpfs {
     Confirm-ForcePush $remote "${commit}:${ref}"
 }
 
+# Clone by short name. A bare name expands to git@github.com:<owner>/<name>.git;
+# owner/name and full URLs/paths pass through. Owner = $env:GIT_CLONE_OWNER, else
+# the logged-in gh user. Extra args go to git clone.
+# Usage: gcl <name|owner/name|url> [dir] [git clone options]
+function global:gcl {
+    if (-not $args) { Write-Host 'Usage: gcl <name|owner/name|url> [dir] [options]' -ForegroundColor Yellow; return }
+    $repo = [string]$args[0]
+    $rest = @($args | Select-Object -Skip 1)
+    if ($repo -notmatch ':' -and $repo -notmatch '^[/\\.]') {
+        $owner = $env:GIT_CLONE_OWNER
+        if ($repo -match '/') {
+            $owner, $repo = $repo -split '/', 2
+        } elseif (-not $owner) {
+            $owner = gh api user -q .login 2>$null
+            if (-not $owner) { Write-Host "No owner: set GIT_CLONE_OWNER or run 'gh auth login'." -ForegroundColor Red; return }
+        }
+        $repo = "git@github.com:$owner/$($repo -replace '\.git$','').git"
+    }
+    git clone $repo @rest
+}
+
 # Push current branch upstream
 function global:gp1 {
     if (-not (Assert-GitRepo)) { return }
