@@ -82,7 +82,7 @@ general:
     cmd: cd ~/repos/{zsh,pwsh}
   - keys: rpsource
     desc: the deployed config (symlinked to rpz)
-    cmd: cd ~/.resources/zsh
+    cmd: cd ~/.resources
   - keys: rps  rpa  rpam
     desc: project shortcuts (ShatteredRealms, DriveFurtherAPI)
     cmd: cd ~/repos/...

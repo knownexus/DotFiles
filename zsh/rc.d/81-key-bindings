@@ -1,5 +1,6 @@
 bindkey "^[[1;5C" forward-word
 bindkey "^[[1;5D" backward-word
+bindkey "^[[3~" delete-char
 
 # Prefix-aware history search — type part of a command, then Up/Down cycles
 # only through history entries starting with what you've typed so far,
@@ -23,3 +24,15 @@ bindkey "^[h" run-help
 # triggers — this gives the menu a key of its own instead of touching
 # that long-standing Tab behavior.
 bindkey "^[[Z" menu-complete
+
+# Once inside the completion menu, arrow keys need their own bindings in
+# the menuselect keymap — zsh only recognizes a fixed set of widget names
+# (up-line-or-history, down-line-or-history, etc.) as "move the selection"
+# commands, and the prefix-aware history-search widgets bound above to
+# ^[[A/^[[B aren't in that set. Without this, Up/Down inside the menu just
+# fall through to history search instead of moving the highlighted item.
+zmodload -i zsh/complist
+bindkey -M menuselect "^[[A" up-line-or-history
+bindkey -M menuselect "^[[B" down-line-or-history
+bindkey -M menuselect "^[[C" forward-char
+bindkey -M menuselect "^[[D" backward-char

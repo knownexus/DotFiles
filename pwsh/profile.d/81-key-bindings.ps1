@@ -12,6 +12,11 @@ if (Get-Module -Name PSReadLine) {
     Set-PSReadLineKeyHandler -Key UpArrow   -Function HistorySearchBackward
     Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
 
+    # Forward-delete (mirrors zsh's explicit ^[[3~ -> delete-char binding).
+    # EditMode Emacs normally leaves this as PSReadLine's own default already,
+    # but pin it explicitly so it can't be silently lost to a future rebind.
+    Set-PSReadLineKeyHandler -Key Delete -Function DeleteChar
+
     # Reset any keys that may have been bound by a previous profile version
     Set-PSReadLineKeyHandler -Key Spacebar -ScriptBlock {
         param($key, $arg)

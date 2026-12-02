@@ -129,38 +129,56 @@ _load_cheat_entries() {
     done
 }
 
-aliases() {
+# Pages stdin through `less -R` (colors survive, content is scrollable and
+# searchable with /) when connected to a real terminal; otherwise passes
+# through untouched so `cheat | grep foo` or `cheat > file` still work.
+# less's alternate-screen buffer means the table disappears from scrollback
+# the moment you quit, instead of piling up in your terminal history.
+_page() {
+    if [[ -t 1 ]]; then
+        # -Q: no terminal bell (less's default rings one when you scroll
+        # past the top/bottom or a search fails).
+        less -R -Q
+    else
+        cat
+    fi
+}
+
+_aliases_impl() {
     local -a e=(${(f)"$(_load_cheat_entries general)"})
     _print_alias_cheatsheet "General aliases" "${e[@]}"
 }
 
-gitaliases() {
+_gitaliases_impl() {
     local -a e=(${(f)"$(_load_cheat_entries git)"})
     _print_alias_cheatsheet "Git aliases" "${e[@]}"
 }
 
-keybindings() {
+_keybindings_impl() {
     local -a e=(${(f)"$(_load_cheat_entries keys)"})
     _print_alias_cheatsheet "Key bindings" "${e[@]}"
+}
+
+aliases() {
+    _aliases_impl | _page
+}
+
+gitaliases() {
+    _gitaliases_impl | _page
+}
+
+keybindings() {
+    _keybindings_impl | _page
 }
 alias keys='keybindings'
 
 allaliases() {
-    aliases
-    gitaliases
-    keybindings
+    { _aliases_impl; _gitaliases_impl; _keybindings_impl } | _page
 }
 
-# cheat is allaliases behind a pager — the full set is ~200 lines, which
-# would otherwise bury everything else in the scrollback. `less -R` (no -X,
-# unlike gl/gsl) draws on the alternate screen, so quitting leaves the
-# terminal exactly as it was.
+# cheat is the full set behind a pager (see _page).
 cheat() {
-    if (( ${+commands[less]} )); then
-        allaliases | less -R
-    else
-        allaliases
-    fi
+    allaliases
 }
 
 # ---------------------------------------------------------------------------
